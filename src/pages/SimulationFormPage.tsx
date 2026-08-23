@@ -1,8 +1,11 @@
-export function SimulationFormPage() {
+import { SimulationForm } from '../components/feactures/Simulation/form'
+import { SimulationHeader } from '../components/feactures/Simulation/Hero'
 
-  return (      
-    </div>
-    <h1>Simulation Form Page</h1>
-    <div>
+export function SimulationFormPage() {
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+      <SimulationHeader />
+      <SimulationForm />
+    </main>
   )
 }

@@ -1,0 +1,123 @@
+import { ArrowLeft, ArrowRight, type LucideIcon } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+
+import { Button } from '@/components/shared/Button'
+import { Input, type InputProps } from '@/components/shared/Input'
+import { formatCurrencyMask } from '@/utils/currency'
+
+export interface FormStepProps {
+  id: string
+  icon: LucideIcon
+  title: string
+  question: string
+  inputProps: InputProps
+  submitButtonProps?: {
+    label: string
+    emojiIcon?: string
+  }
+}
+
+interface ActionsButtonsProps {
+  onBack: () => void
+  onNext: (value: string) => void
+  hideBackButton?: boolean
+}
+
+export function FormStep({
+  icon: Icon,
+  title,
+  question,
+  inputProps,
+  submitButtonProps,
+  onBack,
+  onNext,
+  hideBackButton,
+}: FormStepProps & ActionsButtonsProps) {
+  const [inputValue, setInputValue] = useState('')
+  const isMonthsInput = inputProps.suffix?.trim().toLowerCase() === 'meses'
+
+  const formatMonthsInput = (value: string) => {
+    const normalizedValue = value.replace(',', '.').replace(/[^0-9.]/g, '')
+    const [integerPart, decimalPart = ''] = normalizedValue.split('.')
+    const formattedValue = decimalPart
+      ? `${integerPart}.${decimalPart.slice(0, 2)}`
+      : integerPart
+
+    if (formattedValue && Number(formattedValue) > 120) {
+      return '120'
+    }
+
+    return formattedValue
+  }
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (
+      !inputValue ||
+      (isMonthsInput &&
+        (!Number.isFinite(Number(inputValue)) ||
+          Number(inputValue) < 0 ||
+          Number(inputValue) > 120))
+    ) {
+      return
+    }
+
+    onNext(inputValue)
+  }
+
+  return (
+    <div className="bg-card rounded-2xl p-6 shadow-[4px_4px_18px_0px_rgba(0,0,0,0.2)] sm:p-8">
+      <div className="bg-primary mb-4 flex h-15 w-15 items-center justify-center rounded-xl">
+        <Icon size={32} className="text-primary-foreground" />
+      </div>
+
+      <h2 className="text-primary mb-1 text-xs font-semibold tracking-widest uppercase">
+        {title}
+      </h2>
+
+      <h3 className="text-foreground mb-6 text-xl leading-snug font-semibold sm:text-2xl">
+        {question}
+      </h3>
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <Input
+          {...inputProps}
+          value={inputValue}
+          onChange={(e) =>
+            setInputValue(
+              isMonthsInput
+                ? formatMonthsInput(e.target.value)
+                : inputProps.prefix?.trim() === 'R$'
+                  ? formatCurrencyMask(e.target.value)
+                  : e.target.value,
+            )
+          }
+        />
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:gap-6">
+          {!hideBackButton && (
+            <Button
+              type="button"
+              onClick={onBack}
+              variant="ghost"
+              className="order-2 flex-1 justify-center rounded-xl py-3 sm:order-1"
+            >
+              <ArrowLeft size={16} />
+              Voltar
+            </Button>
+          )}
+
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={!inputValue}
+            className="order-1 flex-1 sm:order-2"
+          >
+            {submitButtonProps?.label ?? 'Próximo'}
+            {submitButtonProps?.emojiIcon ?? <ArrowRight size={16} />}
+          </Button>
+        </div>
+      </form>
+    </div>
+  )
+}

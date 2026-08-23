@@ -1,6 +1,9 @@
 import { createBrowserRouter } from 'react-router-dom'
 
 import { RootLayout } from './components/Layout/RootLayout'
+import { SimulationFormPage } from './pages/SimulationFormPage'
+import { SimulationResultsPage } from './pages/SimulationResultsPage'
+import { SimulationHistoryPage } from './pages/SimulationHistoryPage'
 
 export const router = createBrowserRouter([
   {
@@ -8,15 +11,15 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/',
-        element: <h1>Formulário de Simulação</h1>,
+        element: <SimulationFormPage />,
       },
       {
-        path: '/resultado',
-        element: <h1>Resultado de Simulação</h1>,
+        path: '/resultado/:id?',
+        element: <SimulationResultsPage />,
       },
       {
         path: '/historico',
-        element: <h1>Histórico de Simulações</h1>,
+        element: <SimulationHistoryPage />,
       },
     ],
   },
